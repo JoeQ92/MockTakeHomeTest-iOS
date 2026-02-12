@@ -16,8 +16,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
+        let navigationController = UINavigationController()
+        let coordinator = HomeCoordinator(navigationController: navigationController)
+        coordinator.start()
+
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = ViewController()
+        window.rootViewController = navigationController
         window.makeKeyAndVisible()
         self.window = window
     }
