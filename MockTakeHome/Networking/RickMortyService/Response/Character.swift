@@ -7,19 +7,19 @@
 
 import Foundation
 
-struct CharacterResponse: Decodable {
+nonisolated struct CharacterResponse: Decodable, Hashable, Sendable {
     let info: Info
     let results: [Character]
 }
 
-struct Info: Decodable {
+nonisolated struct Info: Decodable, Hashable, Sendable {
     let count: Int
     let pages: Int
     let next: String?
     let prev: String?
 }
 
-struct Character: Decodable {
+nonisolated struct Character: Decodable, Hashable, Sendable {
     let id: Int
     let name: String
     let status: String
@@ -34,7 +34,7 @@ struct Character: Decodable {
     let created: String
 }
 
-struct LocationReference: Decodable {
+nonisolated struct LocationReference: Decodable, Hashable, Sendable {
     let name: String
     let url: String
 }

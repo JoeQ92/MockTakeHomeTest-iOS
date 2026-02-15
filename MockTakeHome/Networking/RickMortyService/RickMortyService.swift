@@ -22,6 +22,7 @@ struct RickMortyService: RickMortyServiceType {
     func fetchAllCharacters() async throws -> [Character] {
         let endpoint = RickMortyEndpoint.allCharacters
         let data = try await downloader.httpData(from: endpoint.asURLRequest())
-        return try JSONDecoder.default.decode([Character].self, from: data)
+        let response = try JSONDecoder.default.decode(CharacterResponse.self, from: data)
+        return response.results
     }
 }
