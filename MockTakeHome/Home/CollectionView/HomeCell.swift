@@ -1,5 +1,5 @@
 //
-//  CharacterCell.swift
+//  HomeCell.swift
 //  MockTakeHome
 //
 //  Created by Joe Quesne on 15/02/2026.
@@ -7,9 +7,9 @@
 
 import UIKit
 
-final class CharacterCell: UICollectionViewCell {
+final class HomeCell: UICollectionViewCell {
     
-    static let reuseIdentifier = "CharacterCell"
+    static let reuseIdentifier = "HomeCell"
 
     private lazy var stackView = makeStackView()
     private lazy var titleLabel = makeTitle()
@@ -21,8 +21,8 @@ final class CharacterCell: UICollectionViewCell {
         buildUI()
     }
 
-    func configure(with character: Character) {
-        titleLabel.text = character.name
+    func configure(with item: HomeCellItemType) {
+        titleLabel.text = item.title
     }
 
     required init?(coder: NSCoder) {
@@ -30,7 +30,7 @@ final class CharacterCell: UICollectionViewCell {
     }
 }
 
-private extension CharacterCell {
+private extension HomeCell {
     func buildUI() {
         prepareSubviewsForAutolayout(stackView)
         stackView.constrainToSuperview(padding: .init(top: 5, left: 32, bottom: 5, right: 32))
@@ -39,6 +39,7 @@ private extension CharacterCell {
     func makeStackView() -> UIStackView {
         let stackView = UIStackView(arrangedSubviews: [titleLabel, chevron])
         stackView.axis = .horizontal
+        stackView.distribution = .fill
         stackView.spacing = 16
         return stackView
     }
@@ -46,14 +47,16 @@ private extension CharacterCell {
     func makeTitle() -> UILabel {
         let label = UILabel()
         label.font = .preferredFont(forTextStyle: .subheadline)
-        label.textColor = .white
+        label.textColor = .label
         return label
     }
 
     func makeChevron() -> UIImageView {
         let image = UIImage(systemName: "chevron.right")
         let imageView = UIImageView(image: image)
-        imageView.tintColor = .white
+        imageView.widthAnchor.constraint(equalToConstant: 20).isActive = true
+        imageView.heightAnchor.constraint(equalToConstant: 20).isActive = true
+        imageView.tintColor = .label
         imageView.contentMode = .scaleAspectFit
         return imageView
     }

@@ -9,8 +9,11 @@ import UIKit
 
 final class HomeViewController: UIViewController {
 
+    typealias DiffableDataSource = UICollectionViewDiffableDataSource<HomeSection, HomeItem>
+
     private let viewModel: HomeViewModelType
-    private lazy var container = UIView()
+    private lazy var stackView = makeStackView()
+    private lazy var filter = makeFilter()
     private lazy var dataSource = makeDataSource()
     private lazy var collectionView = makeCollectionView()
 
@@ -29,37 +32,53 @@ final class HomeViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        Task {
-            await viewModel.fetchAllCharacters()
-        }
+        viewModel.fetchEverything()
     }
 
     /// updateProperties() method automatically tracks Observable properties (see viewModel) and updates views when they change.
     override func updateProperties() {
         super.updateProperties()
 
-        updateSnapshot(with: viewModel.characters)
+        updateSnapshot()
     }
 }
 
 private extension HomeViewController {
     func buildUI() {
         self.title = "Rick and Morty Explorer"
+        view.backgroundColor = .systemBackground
 
-        view.prepareSubviewsForAutolayout(container)
-        container.constrainToSuperview()
+        view.prepareSubviewsForAutolayout(stackView)
+        stackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10).isActive = true
+        stackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32).isActive = true
+        stackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32).isActive = true
+        stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 10).isActive = true
+    }
 
-        container.prepareSubviewsForAutolayout(collectionView)
-        collectionView.constrainToSuperview()
+    func makeStackView() -> UIStackView {
+        let stackView = UIStackView(arrangedSubviews: [filter, collectionView])
+        stackView.axis = .vertical
+        stackView.spacing = 20
+        return stackView
+    }
+
+    func makeFilter() -> UISegmentedControl {
+        let filter = UISegmentedControl(items: HomeSection.allCases.map{ $0.title })
+        filter.selectedSegmentIndex = viewModel.currentSelection.rawValue
+        filter.addAction(filterAction(for: filter), for: .valueChanged)
+        return filter
+    }
+
+    func filterAction(for control: UISegmentedControl) -> UIAction {
+        UIAction { [weak self] _ in
+            self?.viewModel.select(section: HomeSection.allCases[control.selectedSegmentIndex])
+        }
     }
 
     func makeCollectionView() -> UICollectionView {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeCollectionViewLayout())
         collectionView.backgroundColor = .clear
-        collectionView.register(CharacterCell.self, forCellWithReuseIdentifier: CharacterCell.reuseIdentifier)
-        collectionView.register(SectionHeaderView.self,
-                                forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
-                                withReuseIdentifier: SectionHeaderView.reuseIdentifier)
+        collectionView.register(HomeCell.self, forCellWithReuseIdentifier: HomeCell.reuseIdentifier)
         collectionView.delegate = self
         return collectionView
     }
@@ -74,46 +93,42 @@ private extension HomeViewController {
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = 4
 
-        let headerSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(44))
-        let header = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: headerSize,
-                                                                 elementKind: UICollectionView.elementKindSectionHeader,
-                                                                 alignment: .top)
-        section.boundarySupplementaryItems = [header]
-
-
         return UICollectionViewCompositionalLayout(section: section)
     }
 
     func makeDataSource() -> DiffableDataSource {
-        let dataSource = DiffableDataSource(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
-            switch itemIdentifier {
-            case .character(let character):
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CharacterCell.reuseIdentifier, for: indexPath) as? CharacterCell
-                cell?.configure(with: character)
-                return cell
-            }
-        }
-        dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
-            guard kind == UICollectionView.elementKindSectionHeader else {
-                return nil
-            }
-            let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind,
-                                                                         withReuseIdentifier: SectionHeaderView.reuseIdentifier,
-                                                                         for: indexPath) as? SectionHeaderView
-            let sectionType = self.dataSource.snapshot().sectionIdentifiers[indexPath.section]
-            header?.configure(with: sectionType.title)
-            return header
-        }
+        .init(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
+            let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HomeCell.reuseIdentifier, for: indexPath) as? HomeCell
 
-        return dataSource
+            let item: HomeCellItemType
+            switch itemIdentifier {
+            case .character(let character): item = character
+            case .episode(let episode): item = episode
+            case .location(let location): item = location
+            }
+            cell?.configure(with: item)
+
+            return cell
+        }
     }
 
-    func updateSnapshot(with characters: [Character]) {
-        var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
-        snapshot.appendSections([.characters])
+    func updateSnapshot() {
+        var snapshot = NSDiffableDataSourceSnapshot<HomeSection, HomeItem>()
 
-        let items = characters.map { Item.character($0) }
-        snapshot.appendItems(items, toSection: .characters)
+        if !viewModel.characters.isEmpty && viewModel.currentSelection == .characters {
+            snapshot.appendSections([.characters])
+            snapshot.appendItems(viewModel.characters.map { HomeItem.character($0) }, toSection: .characters)
+        }
+
+        if !viewModel.locations.isEmpty && viewModel.currentSelection == .locations {
+            snapshot.appendSections([.locations])
+            snapshot.appendItems(viewModel.locations.map { HomeItem.location($0) }, toSection: .locations)
+        }
+
+        if !viewModel.episodes.isEmpty && viewModel.currentSelection == .episodes {
+            snapshot.appendSections([.episodes])
+            snapshot.appendItems(viewModel.episodes.map { HomeItem.episode($0) }, toSection: .episodes)
+        }
 
         dataSource.apply(snapshot, animatingDifferences: true)
     }

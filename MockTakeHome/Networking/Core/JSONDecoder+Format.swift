@@ -11,6 +11,7 @@ extension JSONDecoder {
 
     static let `default`: JSONDecoder = {
         let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
 
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .iso8601)

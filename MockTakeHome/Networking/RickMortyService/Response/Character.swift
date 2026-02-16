@@ -31,7 +31,7 @@ nonisolated struct Character: Decodable, Hashable, Sendable {
     let image: String
     let episode: [String]
     let url: String
-    let created: String
+    let created: Date
 }
 
 nonisolated struct LocationReference: Decodable, Hashable, Sendable {

@@ -10,6 +10,8 @@ import Foundation
 enum RickMortyEndpoint: Endpoint {
 
     case allCharacters
+    case allLocations
+    case allEpisodes
 
     var method: HTTPMethod {
         return .get
@@ -25,7 +27,9 @@ enum RickMortyEndpoint: Endpoint {
 
     var path: String {
         switch self {
-            case .allCharacters: return "/api/character"
+        case .allCharacters: return "/api/character"
+        case .allLocations: return "/api/location"
+        case .allEpisodes: return "/api/episode"
         }
     }
 
