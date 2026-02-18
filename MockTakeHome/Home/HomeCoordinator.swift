@@ -7,7 +7,11 @@
 
 import UIKit
 
-final class HomeCoordinator: Coordinator {
+protocol HomeCoordinatorType {
+    func showDetail(item: HomeCellItemType)
+}
+
+final class HomeCoordinator: Coordinator, HomeCoordinatorType {
     var navigationController: UINavigationController
     let rickMortyService: RickMortyServiceType
 
@@ -19,8 +23,14 @@ final class HomeCoordinator: Coordinator {
     }
 
     func start() {
-        let viewModel = HomeViewModel(rickMortyService: rickMortyService)
+        let viewModel = HomeViewModel(coordinator: self, rickMortyService: rickMortyService)
         let viewController = HomeViewController(viewModel: viewModel)
         navigationController.pushViewController(viewController, animated: false)
+    }
+
+    func showDetail(item: HomeCellItemType) {
+        let viewModel = DetailsViewModel(item: item)
+        let viewController = DetailsViewController(viewModel: viewModel)
+        navigationController.pushViewController(viewController, animated: true)
     }
 }

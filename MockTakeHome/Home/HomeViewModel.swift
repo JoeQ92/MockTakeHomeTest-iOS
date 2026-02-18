@@ -12,6 +12,7 @@ protocol HomeViewModelType {
     func selectFilter(_ section: HomeSection)
     func fetchNextPage()
     func fetchPreviousPage()
+    func selectItem(_ item: HomeCellItemType)
 
     var characters: PageData<Character> { get }
     var locations: PageData<Location> { get }
@@ -28,13 +29,15 @@ struct PageData<T: HomeCellItemType> {
 @MainActor
 @Observable
 final class HomeViewModel: HomeViewModelType {
+    let coordinator: HomeCoordinatorType
     let rickMortyService: RickMortyServiceType
     var characters = PageData<Character>()
     var locations = PageData<Location>()
     var episodes = PageData<Episode>()
     var selectedFilter: HomeSection = .characters
 
-    init(rickMortyService: RickMortyServiceType) {
+    init(coordinator: HomeCoordinatorType, rickMortyService: RickMortyServiceType) {
+        self.coordinator = coordinator
         self.rickMortyService = rickMortyService
     }
 
@@ -60,6 +63,10 @@ final class HomeViewModel: HomeViewModelType {
 
     func selectFilter(_ section: HomeSection) {
         selectedFilter = section
+    }
+
+    func selectItem(_ item: HomeCellItemType) {
+        coordinator.showDetail(item: item)
     }
 }
 

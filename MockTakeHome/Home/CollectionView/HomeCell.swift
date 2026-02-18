@@ -30,7 +30,9 @@ final class HomeCell: UICollectionViewCell {
     }
 }
 
+//MARK: - Build UI
 private extension HomeCell {
+
     func buildUI() {
         prepareSubviewsForAutolayout(stackView)
         stackView.constrainToSuperview(padding: .init(top: 5, left: 0, bottom: 5, right: 0))

@@ -1,8 +1,8 @@
 //
-//  HomeDiffableDataTypes.swift
+//  HomeSection.swift
 //  MockTakeHome
 //
-//  Created by Joe Quesne on 15/02/2026.
+//  Created by Joe Quesne on 18/02/2026.
 //
 
 import Foundation
@@ -17,10 +17,4 @@ nonisolated enum HomeSection: Int, Hashable, Sendable, CaseIterable {
         case .episodes: return "Episodes"
         }
     }
-}
-
-nonisolated enum HomeItem: Hashable, Sendable {
-    case character(Character)
-    case location(Location)
-    case episode(Episode)
 }

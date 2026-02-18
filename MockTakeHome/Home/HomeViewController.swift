@@ -49,21 +49,22 @@ final class HomeViewController: UIViewController {
 
 //MARK: - Build UI
 private extension HomeViewController {
+
     func buildUI() {
         self.title = "Rick and Morty Explorer"
         view.backgroundColor = .systemBackground
 
         view.prepareSubviewsForAutolayout(stackView)
-        stackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10).isActive = true
+        stackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20).isActive = true
         stackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32).isActive = true
         stackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32).isActive = true
-        stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 10).isActive = true
+        stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20).isActive = true
     }
 
     func makeStackView() -> UIStackView {
-        let stackView = UIStackView(arrangedSubviews: [filter, paginationStackView, collectionView])
+        let stackView = UIStackView(arrangedSubviews: [filter, collectionView, paginationStackView])
         stackView.axis = .vertical
-        stackView.spacing = 20
+        stackView.spacing = 32
         return stackView
     }
 
@@ -124,21 +125,15 @@ private extension HomeViewController {
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = 4
 
+        section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
+
         return UICollectionViewCompositionalLayout(section: section)
     }
 
     func makeDataSource() -> DiffableDataSource {
         .init(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HomeCell.reuseIdentifier, for: indexPath) as? HomeCell
-
-            let item: HomeCellItemType
-            switch itemIdentifier {
-            case .character(let character): item = character
-            case .episode(let episode): item = episode
-            case .location(let location): item = location
-            }
-            cell?.configure(with: item)
-
+            cell?.configure(with: itemIdentifier.content)
             return cell
         }
     }
@@ -186,7 +181,8 @@ private extension HomeViewController {
 //MARK: - Collection View Delegate
 extension HomeViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        //TODO: Open details screen
+        guard let item = dataSource.itemIdentifier(for: indexPath) else { return }
+        viewModel.selectItem(item.content)
     }
 }
 
