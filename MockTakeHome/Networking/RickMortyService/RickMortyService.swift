@@ -8,9 +8,9 @@
 import Foundation
 
 protocol RickMortyServiceType {
-    func fetchAllCharacters() async throws -> [Character]
-    func fetchAllLocations() async throws -> [Location]
-    func fetchAllEpisodes() async throws -> [Episode]
+    func fetchCharacters(page: Int) async throws -> CharacterResponse
+    func fetchLocations(page: Int) async throws -> LocationResponse
+    func fetchEpisodes(page: Int) async throws -> EpisodeResponse
 }
 
 struct RickMortyService: RickMortyServiceType {
@@ -21,24 +21,21 @@ struct RickMortyService: RickMortyServiceType {
         self.downloader = downloader
     }
 
-    func fetchAllCharacters() async throws -> [Character] {
-        let endpoint = RickMortyEndpoint.allCharacters
+    func fetchCharacters(page: Int) async throws -> CharacterResponse {
+        let endpoint = RickMortyEndpoint.characters(page: page)
         let data = try await downloader.httpData(from: endpoint.asURLRequest())
-        let response = try JSONDecoder.default.decode(CharacterResponse.self, from: data)
-        return response.results
+        return try JSONDecoder.default.decode(CharacterResponse.self, from: data)
     }
 
-    func fetchAllLocations() async throws -> [Location] {
-        let endpoint = RickMortyEndpoint.allLocations
+    func fetchLocations(page: Int) async throws -> LocationResponse {
+        let endpoint = RickMortyEndpoint.locations(page: page)
         let data = try await downloader.httpData(from: endpoint.asURLRequest())
-        let response = try JSONDecoder.default.decode(LocationResponse.self, from: data)
-        return response.results
+        return try JSONDecoder.default.decode(LocationResponse.self, from: data)
     }
 
-    func fetchAllEpisodes() async throws -> [Episode] {
-        let endpoint = RickMortyEndpoint.allEpisodes
+    func fetchEpisodes(page: Int) async throws -> EpisodeResponse {
+        let endpoint = RickMortyEndpoint.episodes(page: page)
         let data = try await downloader.httpData(from: endpoint.asURLRequest())
-        let response = try JSONDecoder.default.decode(EpisodeResponse.self, from: data)
-        return response.results
+        return try JSONDecoder.default.decode(EpisodeResponse.self, from: data)
     }
 }

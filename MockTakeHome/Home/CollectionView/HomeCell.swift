@@ -33,7 +33,7 @@ final class HomeCell: UICollectionViewCell {
 private extension HomeCell {
     func buildUI() {
         prepareSubviewsForAutolayout(stackView)
-        stackView.constrainToSuperview(padding: .init(top: 5, left: 32, bottom: 5, right: 32))
+        stackView.constrainToSuperview(padding: .init(top: 5, left: 0, bottom: 5, right: 0))
     }
 
     func makeStackView() -> UIStackView {
@@ -55,7 +55,6 @@ private extension HomeCell {
         let image = UIImage(systemName: "chevron.right")
         let imageView = UIImageView(image: image)
         imageView.widthAnchor.constraint(equalToConstant: 20).isActive = true
-        imageView.heightAnchor.constraint(equalToConstant: 20).isActive = true
         imageView.tintColor = .label
         imageView.contentMode = .scaleAspectFit
         return imageView

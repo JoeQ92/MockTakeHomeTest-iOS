@@ -8,7 +8,7 @@
 import Foundation
 
 nonisolated struct EpisodeResponse: Decodable, Hashable, Sendable {
-    let info: PageInfo
+    let info: Info
     let results: [Episode]
 }
 

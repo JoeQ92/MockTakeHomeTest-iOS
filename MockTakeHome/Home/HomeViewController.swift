@@ -14,8 +14,11 @@ final class HomeViewController: UIViewController {
     private let viewModel: HomeViewModelType
     private lazy var stackView = makeStackView()
     private lazy var filter = makeFilter()
-    private lazy var dataSource = makeDataSource()
+    private lazy var paginationStackView = makePaginationStackView()
+    private lazy var previousPageButton = makePrevPageButton()
+    private lazy var nextPageButton = makeNextPageButton()
     private lazy var collectionView = makeCollectionView()
+    private lazy var dataSource = makeDataSource()
 
     init(viewModel: HomeViewModelType) {
         self.viewModel = viewModel
@@ -32,7 +35,7 @@ final class HomeViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        viewModel.fetchEverything()
+        viewModel.fetchAllInitialPages()
     }
 
     /// updateProperties() method automatically tracks Observable properties (see viewModel) and updates views when they change.
@@ -40,9 +43,11 @@ final class HomeViewController: UIViewController {
         super.updateProperties()
 
         updateSnapshot()
+        updatePaginationButtons()
     }
 }
 
+//MARK: - Build UI
 private extension HomeViewController {
     func buildUI() {
         self.title = "Rick and Morty Explorer"
@@ -56,7 +61,7 @@ private extension HomeViewController {
     }
 
     func makeStackView() -> UIStackView {
-        let stackView = UIStackView(arrangedSubviews: [filter, collectionView])
+        let stackView = UIStackView(arrangedSubviews: [filter, paginationStackView, collectionView])
         stackView.axis = .vertical
         stackView.spacing = 20
         return stackView
@@ -64,15 +69,41 @@ private extension HomeViewController {
 
     func makeFilter() -> UISegmentedControl {
         let filter = UISegmentedControl(items: HomeSection.allCases.map{ $0.title })
-        filter.selectedSegmentIndex = viewModel.currentSelection.rawValue
+        filter.selectedSegmentIndex = viewModel.selectedFilter.rawValue
         filter.addAction(filterAction(for: filter), for: .valueChanged)
         return filter
     }
 
     func filterAction(for control: UISegmentedControl) -> UIAction {
         UIAction { [weak self] _ in
-            self?.viewModel.select(section: HomeSection.allCases[control.selectedSegmentIndex])
+            self?.viewModel.selectFilter(HomeSection.allCases[control.selectedSegmentIndex])
         }
+    }
+
+    func makePaginationStackView() -> UIStackView {
+        let stackView = UIStackView(arrangedSubviews: [previousPageButton, nextPageButton])
+        stackView.axis = .horizontal
+        stackView.spacing = 16
+        stackView.distribution = .fillEqually
+        return stackView
+    }
+
+    func makePrevPageButton() -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle("Previous Page", for: .normal)
+        button.addAction(UIAction { _ in
+            self.viewModel.fetchPreviousPage()
+        }, for: .touchUpInside)
+        return button
+    }
+
+    func makeNextPageButton() -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle("Next Page", for: .normal)
+        button.addAction(UIAction { _ in
+            self.viewModel.fetchNextPage()
+        }, for: .touchUpInside)
+        return button
     }
 
     func makeCollectionView() -> UICollectionView {
@@ -111,29 +142,48 @@ private extension HomeViewController {
             return cell
         }
     }
+}
+
+//MARK: - Update UI
+private extension HomeViewController {
 
     func updateSnapshot() {
         var snapshot = NSDiffableDataSourceSnapshot<HomeSection, HomeItem>()
 
-        if !viewModel.characters.isEmpty && viewModel.currentSelection == .characters {
+        if !viewModel.characters.list.isEmpty && viewModel.selectedFilter == .characters {
             snapshot.appendSections([.characters])
-            snapshot.appendItems(viewModel.characters.map { HomeItem.character($0) }, toSection: .characters)
+            snapshot.appendItems(viewModel.characters.list.map { HomeItem.character($0) }, toSection: .characters)
         }
 
-        if !viewModel.locations.isEmpty && viewModel.currentSelection == .locations {
+        if !viewModel.locations.list.isEmpty && viewModel.selectedFilter == .locations {
             snapshot.appendSections([.locations])
-            snapshot.appendItems(viewModel.locations.map { HomeItem.location($0) }, toSection: .locations)
+            snapshot.appendItems(viewModel.locations.list.map { HomeItem.location($0) }, toSection: .locations)
         }
 
-        if !viewModel.episodes.isEmpty && viewModel.currentSelection == .episodes {
+        if !viewModel.episodes.list.isEmpty && viewModel.selectedFilter == .episodes {
             snapshot.appendSections([.episodes])
-            snapshot.appendItems(viewModel.episodes.map { HomeItem.episode($0) }, toSection: .episodes)
+            snapshot.appendItems(viewModel.episodes.list.map { HomeItem.episode($0) }, toSection: .episodes)
         }
 
         dataSource.apply(snapshot, animatingDifferences: true)
     }
+
+    func updatePaginationButtons() {
+        switch viewModel.selectedFilter {
+        case .characters:
+            previousPageButton.isEnabled = viewModel.characters.prevPage != nil
+            nextPageButton.isEnabled = viewModel.characters.nextPage != nil
+        case .locations:
+            previousPageButton.isEnabled = viewModel.locations.prevPage != nil
+            nextPageButton.isEnabled = viewModel.locations.nextPage != nil
+        case .episodes:
+            previousPageButton.isEnabled = viewModel.episodes.prevPage != nil
+            nextPageButton.isEnabled = viewModel.episodes.nextPage != nil
+        }
+    }
 }
 
+//MARK: - Collection View Delegate
 extension HomeViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         //TODO: Open details screen

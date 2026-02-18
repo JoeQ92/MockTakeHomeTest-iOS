@@ -39,3 +39,19 @@ nonisolated struct LocationReference: Decodable, Hashable, Sendable {
     let url: String
 }
 
+extension Info {
+    var prevInt: Int? {
+        getPageNumber(urlString: prev)
+    }
+    var nextInt: Int? {
+        getPageNumber(urlString: next)
+    }
+
+    func getPageNumber(urlString: String?) -> Int? {
+        guard let urlString else { return nil }
+        guard let components = URLComponents(string: urlString) else { return nil }
+        let pageValue = components.queryItems?.first(where: { $0.name == "page" })?.value
+        return pageValue.flatMap { Int($0) }
+    }
+
+}

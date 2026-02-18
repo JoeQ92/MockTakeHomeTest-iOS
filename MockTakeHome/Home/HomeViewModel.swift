@@ -8,54 +8,99 @@
 import Foundation
 
 protocol HomeViewModelType {
-    func fetchEverything()
-    func select(section: HomeSection)
-    var characters: [Character] { get }
-    var locations: [Location] { get }
-    var episodes: [Episode] { get }
-    var currentSelection: HomeSection { get }
+    func fetchAllInitialPages()
+    func selectFilter(_ section: HomeSection)
+    func fetchNextPage()
+    func fetchPreviousPage()
+
+    var characters: PageData<Character> { get }
+    var locations: PageData<Location> { get }
+    var episodes: PageData<Episode> { get }
+    var selectedFilter: HomeSection { get }
+}
+
+struct PageData<T: HomeCellItemType> {
+    var list: [T] = []
+    var prevPage: Int?
+    var nextPage: Int?
 }
 
 @MainActor
 @Observable
 final class HomeViewModel: HomeViewModelType {
     let rickMortyService: RickMortyServiceType
-    var characters: [Character] = []
-    var locations: [Location] = []
-    var episodes: [Episode] = []
-    var currentSelection: HomeSection = .characters
+    var characters = PageData<Character>()
+    var locations = PageData<Location>()
+    var episodes = PageData<Episode>()
+    var selectedFilter: HomeSection = .characters
 
     init(rickMortyService: RickMortyServiceType) {
         self.rickMortyService = rickMortyService
     }
 
-    func fetchEverything() {
+    func fetchAllInitialPages() {
         Task {
             do {
-                async let fetchedCharacters = fetchAllCharacters()
-                async let fetchedLocations = fetchAllLocation()
-                async let fetchedEpisodes = fetchAllEpisodes()
+                async let chars = PageData(list: fetchCharacters(page: 1).results, prevPage: nil, nextPage: 2)
+                async let locs = PageData(list: fetchLocations(page: 1).results, prevPage: nil, nextPage: 2)
+                async let eps = PageData(list: fetchEpisodes(page: 1).results, prevPage: nil, nextPage: 2)
 
-                (self.characters, self.locations, self.episodes) = try await (fetchedCharacters, fetchedLocations, fetchedEpisodes)
+                (self.characters, self.locations, self.episodes) = try await (chars, locs, eps)
             }
         }
     }
 
-    func select(section: HomeSection) {
-        currentSelection = section
+    func fetchNextPage() {
+        fetch(section: selectedFilter, page: getPages(for: selectedFilter).nextPage)
+    }
+
+    func fetchPreviousPage() {
+        fetch(section: selectedFilter, page: getPages(for: selectedFilter).prevPage)
+    }
+
+    func selectFilter(_ section: HomeSection) {
+        selectedFilter = section
     }
 }
 
 private extension HomeViewModel {
-    func fetchAllCharacters() async throws -> [Character] {
-        return try await rickMortyService.fetchAllCharacters()
+    func fetchCharacters(page: Int) async throws -> CharacterResponse {
+        return try await rickMortyService.fetchCharacters(page: page)
     }
 
-    func fetchAllLocation() async throws -> [Location] {
-        return try await rickMortyService.fetchAllLocations()
+    func fetchLocations(page: Int) async throws -> LocationResponse {
+        return try await rickMortyService.fetchLocations(page: page)
     }
 
-    func fetchAllEpisodes() async throws -> [Episode] {
-        return try await rickMortyService.fetchAllEpisodes()
+    func fetchEpisodes(page: Int) async throws -> EpisodeResponse {
+        return try await rickMortyService.fetchEpisodes(page: page)
+    }
+
+    func fetch(section: HomeSection, page: Int?) {
+        guard let page else { return }
+
+        Task {
+            do {
+                switch section {
+                case .characters:
+                    let response = try await fetchCharacters(page: page)
+                    characters = PageData(list: response.results, prevPage: response.info.prevInt, nextPage: response.info.nextInt)
+                case .locations:
+                    let response = try await fetchLocations(page: page)
+                    locations = PageData(list: response.results, prevPage: response.info.prevInt, nextPage: response.info.nextInt)
+                case .episodes:
+                    let response = try await fetchEpisodes(page: page)
+                    episodes = PageData(list: response.results, prevPage: response.info.prevInt, nextPage: response.info.nextInt)
+                }
+            }
+        }
+    }
+
+    func getPages(for section: HomeSection) -> (prevPage: Int?, nextPage: Int?) {
+        switch section {
+        case .characters: return (characters.prevPage, characters.nextPage)
+        case .locations: return (locations.prevPage, locations.nextPage)
+        case .episodes: return (episodes.prevPage, episodes.nextPage)
+        }
     }
 }
