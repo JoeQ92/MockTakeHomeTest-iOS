@@ -26,3 +26,21 @@ struct MockRickMortyService: RickMortyServiceType {
         return EpisodeResponse.mock
     }
 }
+
+struct MockRickMortyServiceError: RickMortyServiceType {
+    enum MockError: Error {
+        case fetchCharacters, fetchLocations, fetchEpisodes
+    }
+
+    func fetchCharacters(page: Int) async throws -> MockTakeHome.CharacterResponse {
+        throw MockError.fetchCharacters
+    }
+
+    func fetchLocations(page: Int) async throws -> MockTakeHome.LocationResponse {
+        throw MockError.fetchLocations
+    }
+
+    func fetchEpisodes(page: Int) async throws -> MockTakeHome.EpisodeResponse {
+        throw MockError.fetchEpisodes
+    }
+}

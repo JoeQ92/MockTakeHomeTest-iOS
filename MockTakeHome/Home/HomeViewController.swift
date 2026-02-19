@@ -46,6 +46,7 @@ final class HomeViewController: UIViewController {
 
         updateSnapshot()
         updatePaginationButtons()
+        updateErrorAlert()
     }
 }
 
@@ -94,9 +95,9 @@ private extension HomeViewController {
     func makePrevPageButton() -> UIButton {
         let button = UIButton(type: .system)
         button.setTitle("Previous Page", for: .normal)
-        button.addAction(UIAction { _ in
+        button.addAction(UIAction { [weak self] _ in
             Task {
-                await self.viewModel.fetchPreviousPage()
+                await self?.viewModel.fetchPreviousPage()
             }
         }, for: .touchUpInside)
         return button
@@ -105,9 +106,9 @@ private extension HomeViewController {
     func makeNextPageButton() -> UIButton {
         let button = UIButton(type: .system)
         button.setTitle("Next Page", for: .normal)
-        button.addAction(UIAction { _ in
+        button.addAction(UIAction { [weak self] _ in
             Task {
-                await self.viewModel.fetchNextPage()
+                await self?.viewModel.fetchNextPage()
             }
         }, for: .touchUpInside)
         return button
@@ -181,6 +182,34 @@ private extension HomeViewController {
             previousPageButton.isEnabled = viewModel.episodes.prevPage != nil
             nextPageButton.isEnabled = viewModel.episodes.nextPage != nil
         }
+    }
+
+    func updateErrorAlert() {
+        guard let error = viewModel.error else { return }
+
+        let action: UIAlertAction
+        switch error {
+        case .fetchInitialPages:
+            action = UIAlertAction(title: "Retry", style: .default) { [weak self] _ in
+                self?.viewModel.clearError()
+
+                Task {
+                    await self?.viewModel.fetchAllInitialPages()
+                }
+            }
+        case .fetchNextPage, .fetchPreviousPage:
+            action = UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+                self?.viewModel.clearError()
+            }
+        }
+
+        presentAlert(title: error.title, message: error.description, action: action)
+    }
+
+    func presentAlert(title: String, message: String, action: UIAlertAction) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(action)
+        present(alert, animated: true)
     }
 }
 

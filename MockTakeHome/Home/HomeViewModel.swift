@@ -13,17 +13,38 @@ protocol HomeViewModelType {
     func fetchPreviousPage() async
     func selectFilter(_ section: HomeSection)
     func selectItem(_ item: HomeCellItemType)
+    func clearError()
 
     var characters: PageData<Character> { get }
     var locations: PageData<Location> { get }
     var episodes: PageData<Episode> { get }
     var selectedFilter: HomeSection { get }
+    var error: HomeViewModelError? { get }
 }
 
 struct PageData<T: HomeCellItemType> {
     var list: [T] = []
     var prevPage: Int?
     var nextPage: Int?
+}
+
+enum HomeViewModelError: Error {
+    case fetchInitialPages
+    case fetchNextPage
+    case fetchPreviousPage
+
+    var title: String { "Error" }
+
+    var description: String {
+        switch self {
+        case .fetchInitialPages:
+            return "Failed to fetch initial pages"
+        case .fetchNextPage:
+            return "Failed to fetch next page"
+        case .fetchPreviousPage:
+            return "Failed to fetch previous page"
+        }
+    }
 }
 
 @MainActor
@@ -35,6 +56,7 @@ final class HomeViewModel: HomeViewModelType {
     var locations = PageData<Location>()
     var episodes = PageData<Episode>()
     var selectedFilter: HomeSection = .characters
+    var error: HomeViewModelError?
 
     init(coordinator: HomeCoordinatorType, rickMortyService: RickMortyServiceType) {
         self.coordinator = coordinator
@@ -59,7 +81,7 @@ final class HomeViewModel: HomeViewModelType {
 
             (self.characters, self.locations, self.episodes) = (characters, locations, episodes)
         } catch {
-            //TODO: Handle error
+            self.error = .fetchInitialPages
         }
     }
 
@@ -67,7 +89,7 @@ final class HomeViewModel: HomeViewModelType {
         do {
             try await fetch(section: selectedFilter, page: getPages(for: selectedFilter).nextPage)
         } catch {
-            //TODO: Handle error
+            self.error = .fetchNextPage
         }
     }
 
@@ -75,7 +97,7 @@ final class HomeViewModel: HomeViewModelType {
         do {
             try await fetch(section: selectedFilter, page: getPages(for: selectedFilter).prevPage)
         } catch {
-            //TODO: Handle error
+            self.error = .fetchPreviousPage
         }
     }
 
@@ -85,6 +107,10 @@ final class HomeViewModel: HomeViewModelType {
 
     func selectItem(_ item: HomeCellItemType) {
         coordinator.showDetail(item: item)
+    }
+
+    func clearError() {
+        error = nil
     }
 }
 
@@ -102,7 +128,7 @@ private extension HomeViewModel {
     }
 
     func fetch(section: HomeSection, page: Int?) async throws {
-        guard let page else { return }
+        guard let page else { throw FetchError.pageNil }
 
         switch section {
         case .characters:
@@ -116,6 +142,8 @@ private extension HomeViewModel {
             episodes = PageData(list: response.results, prevPage: response.info.prevInt, nextPage: response.info.nextInt)
         }
     }
+
+    enum FetchError: Error { case pageNil }
 
     func getPages(for section: HomeSection) -> (prevPage: Int?, nextPage: Int?) {
         switch section {
