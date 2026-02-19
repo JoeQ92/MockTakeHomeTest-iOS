@@ -34,8 +34,10 @@ final class HomeViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        viewModel.fetchAllInitialPages()
+
+        Task {
+            await viewModel.fetchAllInitialPages()
+        }
     }
 
     /// updateProperties() method automatically tracks Observable properties (see viewModel) and updates views when they change.
@@ -93,7 +95,9 @@ private extension HomeViewController {
         let button = UIButton(type: .system)
         button.setTitle("Previous Page", for: .normal)
         button.addAction(UIAction { _ in
-            self.viewModel.fetchPreviousPage()
+            Task {
+                await self.viewModel.fetchPreviousPage()
+            }
         }, for: .touchUpInside)
         return button
     }
@@ -102,7 +106,9 @@ private extension HomeViewController {
         let button = UIButton(type: .system)
         button.setTitle("Next Page", for: .normal)
         button.addAction(UIAction { _ in
-            self.viewModel.fetchNextPage()
+            Task {
+                await self.viewModel.fetchNextPage()
+            }
         }, for: .touchUpInside)
         return button
     }
