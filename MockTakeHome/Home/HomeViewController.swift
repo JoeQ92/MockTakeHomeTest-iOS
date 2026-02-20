@@ -73,6 +73,7 @@ private extension HomeViewController {
 
     func makeFilter() -> UISegmentedControl {
         let filter = UISegmentedControl(items: HomeSection.allCases.map{ $0.title })
+        filter.accessibilityIdentifier = AccessibilityIdentifiers.Home.filter()
         filter.selectedSegmentIndex = viewModel.selectedFilter.rawValue
         filter.addAction(filterAction(for: filter), for: .valueChanged)
         return filter
@@ -94,6 +95,7 @@ private extension HomeViewController {
 
     func makePrevPageButton() -> UIButton {
         let button = UIButton(type: .system)
+        button.accessibilityIdentifier = AccessibilityIdentifiers.Home.previousButton()
         button.setTitle("Previous Page", for: .normal)
         button.addAction(UIAction { [weak self] _ in
             Task {
@@ -105,6 +107,7 @@ private extension HomeViewController {
 
     func makeNextPageButton() -> UIButton {
         let button = UIButton(type: .system)
+        button.accessibilityIdentifier = AccessibilityIdentifiers.Home.nextButton()
         button.setTitle("Next Page", for: .normal)
         button.addAction(UIAction { [weak self] _ in
             Task {
@@ -116,6 +119,7 @@ private extension HomeViewController {
 
     func makeCollectionView() -> UICollectionView {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeCollectionViewLayout())
+        collectionView.accessibilityIdentifier = AccessibilityIdentifiers.Home.collectionView()
         collectionView.backgroundColor = .clear
         collectionView.register(HomeCell.self, forCellWithReuseIdentifier: HomeCell.reuseIdentifier)
         collectionView.delegate = self
@@ -140,6 +144,7 @@ private extension HomeViewController {
     func makeDataSource() -> DiffableDataSource {
         .init(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HomeCell.reuseIdentifier, for: indexPath) as? HomeCell
+            cell?.accessibilityIdentifier = AccessibilityIdentifiers.Home.collectionViewCell()
             cell?.configure(with: itemIdentifier.content)
             return cell
         }

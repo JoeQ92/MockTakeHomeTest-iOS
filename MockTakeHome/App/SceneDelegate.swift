@@ -17,7 +17,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
 
         let navigationController = UINavigationController()
-        let coordinator = HomeCoordinator(navigationController: navigationController)
+
+        let service: RickMortyServiceType
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-useMockData") {
+            service = MockRickMortyService()
+        } else {
+            service = RickMortyService()
+        }
+        #else
+        service = RickMortyService()
+        #endif
+
+        let coordinator = HomeCoordinator(navigationController: navigationController, rickMortyService: service)
         coordinator.start()
 
         let window = UIWindow(windowScene: windowScene)

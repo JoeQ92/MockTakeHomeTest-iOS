@@ -5,8 +5,6 @@
 //  Created by Joe Quesne on 19/02/2026.
 //
 
-@testable import MockTakeHome
-
 extension CharacterResponse {
     static let mockPage1 = CharacterResponse(
         info: Info(
@@ -29,8 +27,8 @@ extension CharacterResponse {
             prev: "https://rickandmortyapi.com/api/character/?page=1"
         ),
         results: [
-            Character.mock1,
-            Character.mock2
+            Character.mock2,
+            Character.mock1
         ]
     )
 }

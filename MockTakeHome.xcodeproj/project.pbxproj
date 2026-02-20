@@ -37,6 +37,51 @@
 			);
 			target = 6362C81F2F3C9A01002E6DDD /* MockTakeHome */;
 		};
+		638AE5532F489387007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHomeTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Mocks/Character+Mock.swift",
+				"Mocks/CharacterResponse+Mock.swift",
+				"Mocks/Episode+Mock.swift",
+				"Mocks/EpisodeResponse+Mock.swift",
+				"Mocks/Location+Mock.swift",
+				"Mocks/LocationResponse+Mock.swift",
+				Mocks/MockHomeCoordinator.swift,
+				Mocks/MockRickMortyService.swift,
+				Mocks/TestData.swift,
+			);
+			target = 6362C8352F3C9A03002E6DDD /* MockTakeHomeTests */;
+		};
+		638AE5552F48938D007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHome" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Mocks/Character+Mock.swift",
+				"Mocks/CharacterResponse+Mock.swift",
+				"Mocks/Episode+Mock.swift",
+				"Mocks/EpisodeResponse+Mock.swift",
+				"Mocks/Location+Mock.swift",
+				"Mocks/LocationResponse+Mock.swift",
+				Mocks/MockHomeCoordinator.swift,
+				Mocks/MockRickMortyService.swift,
+				Mocks/TestData.swift,
+			);
+			target = 6362C81F2F3C9A01002E6DDD /* MockTakeHome */;
+		};
+		638AE57D2F489B84007B6EDE /* Exceptions for "MockTakeHome" folder in "MockTakeHomeUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Home/CollectionView/HomeSection.swift,
+				Utils/AccessibilityIdentifiers.swift,
+			);
+			target = 6362C83F2F3C9A03002E6DDD /* MockTakeHomeUITests */;
+		};
+		638AE5892F48D018007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHomeUITests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Mocks/TestData.swift,
+			);
+			target = 6362C83F2F3C9A03002E6DDD /* MockTakeHomeUITests */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -44,12 +89,18 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				6362C8482F3C9A03002E6DDD /* Exceptions for "MockTakeHome" folder in "MockTakeHome" target */,
+				638AE57D2F489B84007B6EDE /* Exceptions for "MockTakeHome" folder in "MockTakeHomeUITests" target */,
 			);
 			path = MockTakeHome;
 			sourceTree = "<group>";
 		};
 		6362C8392F3C9A03002E6DDD /* MockTakeHomeTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				638AE5552F48938D007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHome" target */,
+				638AE5532F489387007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHomeTests" target */,
+				638AE5892F48D018007B6EDE /* Exceptions for "MockTakeHomeTests" folder in "MockTakeHomeUITests" target */,
+			);
 			path = MockTakeHomeTests;
 			sourceTree = "<group>";
 		};

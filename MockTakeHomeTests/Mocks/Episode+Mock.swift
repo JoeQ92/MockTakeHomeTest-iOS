@@ -6,12 +6,11 @@
 //
 
 import Foundation
-@testable import MockTakeHome
 
 extension Episode {
     static let mock1 = Episode(
         id: 1,
-        name: "Pilot",
+        name: TestData.Episode1.name,
         airDate: "December 2, 2013",
         episode: "S01E01",
         characters: ["https://rickandmortyapi.com/api/character/1"],
@@ -21,7 +20,7 @@ extension Episode {
 
     static let mock2 = Episode(
         id: 2,
-        name: "Lawnmower Dog",
+        name: TestData.Episode2.name,
         airDate: "December 9, 2013",
         episode: "S01E02",
         characters: ["https://rickandmortyapi.com/api/character/1"],

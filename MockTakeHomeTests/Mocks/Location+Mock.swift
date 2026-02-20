@@ -6,12 +6,11 @@
 //
 
 import Foundation
-@testable import MockTakeHome
 
 extension Location {
     static let mock1 = Location(
         id: 1,
-        name: "Earth (C-137)",
+        name: TestData.Location1.name,
         type: "Planet",
         dimension: "Dimension C-137",
         residents: ["https://rickandmortyapi.com/api/character/1"],
@@ -21,7 +20,7 @@ extension Location {
 
     static let mock2 = Location(
         id: 3,
-        name: "Citadel of Ricks",
+        name: TestData.Location2.name,
         type: "Space station",
         dimension: "Unknown",
         residents: ["https://rickandmortyapi.com/api/character/8"],

@@ -5,13 +5,12 @@
 //  Created by Joe Quesne on 19/02/2026.
 //
 
-@testable import MockTakeHome
 import Foundation
 
 extension Character {
     static let mock1: Character = Character(
         id: 1,
-        name: "Rick Sanchez",
+        name: TestData.Character1.name,
         status: "Alive",
         species: "Human",
         type: "",
@@ -26,7 +25,7 @@ extension Character {
 
     static let mock2: Character = Character(
         id: 2,
-        name: "Morty Smith",
+        name: TestData.Character2.name,
         status: "Alive",
         species: "Human",
         type: "",

@@ -5,8 +5,6 @@
 //  Created by Joe Quesne on 19/02/2026.
 //
 
-@testable import MockTakeHome
-
 extension EpisodeResponse {
     static let mock = EpisodeResponse(
         info: Info(
