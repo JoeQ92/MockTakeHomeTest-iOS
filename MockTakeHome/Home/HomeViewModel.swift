@@ -50,8 +50,8 @@ enum HomeViewModelError: Error {
 @MainActor
 @Observable
 final class HomeViewModel: HomeViewModelType {
-    let coordinator: HomeCoordinatorType
-    let rickMortyService: RickMortyServiceType
+    private let coordinator: HomeCoordinatorType
+    private let rickMortyService: RickMortyServiceType
     var characters = PageData<Character>()
     var locations = PageData<Location>()
     var episodes = PageData<Episode>()
