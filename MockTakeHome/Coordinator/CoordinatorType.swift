@@ -1,5 +1,5 @@
 //
-//  Coordinator.swift
+//  CoordinatorType.swift
 //  MockTakeHome
 //
 //  Created by Joe Quesne on 11/02/2026.
@@ -7,22 +7,22 @@
 
 import UIKit
 
-protocol Coordinator: AnyObject {
-    var childCoordinators: [Coordinator] { get set }
+protocol CoordinatorType: AnyObject {
+    var childCoordinators: [CoordinatorType] { get set }
     var navigationController: UINavigationController { get set }
 
     func start()
 }
 
-extension Coordinator {
-    func childDidFinish<T: Coordinator>(_ type: T.Type) {
+extension CoordinatorType {
+    func childDidFinish<T: CoordinatorType>(_ type: T.Type) {
         guard let index = childCoordinators.firstIndex(where: { $0 is T }) else {
             return
         }
         childCoordinators.remove(at: index)
     }
 
-    func removeAllChildrenExcept<T: Coordinator>(_ type: T.Type) {
+    func removeAllChildrenExcept<T: CoordinatorType>(_ type: T.Type) {
         childCoordinators = childCoordinators.filter { coordinator in
             if coordinator is T {
                 return true

@@ -11,11 +11,11 @@ protocol HomeCoordinatorType {
     func showDetail(item: HomeCellItemType)
 }
 
-final class HomeCoordinator: Coordinator, HomeCoordinatorType {
+final class HomeCoordinator: CoordinatorType, HomeCoordinatorType {
     var navigationController: UINavigationController
     let rickMortyService: RickMortyServiceType
 
-    var childCoordinators: [Coordinator] = []
+    var childCoordinators: [CoordinatorType] = []
 
     init(navigationController: UINavigationController, rickMortyService: RickMortyServiceType = RickMortyService()) {
         self.navigationController = navigationController
