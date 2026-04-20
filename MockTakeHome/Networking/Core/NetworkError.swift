@@ -14,5 +14,5 @@ enum NetworkError: LocalizedError {
     case encoding
     /// After request
     case noResponse
-    case invalidStatusCode
+    case invalidStatusCode(Int)
 }

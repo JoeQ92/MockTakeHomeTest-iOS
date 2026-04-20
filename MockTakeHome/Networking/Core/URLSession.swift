@@ -20,7 +20,7 @@ extension URLSession: HTTPDataDownloader {
             throw NetworkError.noResponse
         }
         guard validStatus.contains(response.statusCode) else {
-            throw NetworkError.invalidStatusCode
+            throw NetworkError.invalidStatusCode(response.statusCode)
         }
         return data
     }
@@ -30,7 +30,7 @@ extension URLSession: HTTPDataDownloader {
             throw NetworkError.noResponse
         }
         guard validStatus.contains(response.statusCode) else {
-            throw NetworkError.invalidStatusCode
+            throw NetworkError.invalidStatusCode(response.statusCode)
         }
         return data
     }

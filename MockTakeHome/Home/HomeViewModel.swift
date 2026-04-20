@@ -70,6 +70,7 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchAllInitialPages() async {
+        guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -94,6 +95,7 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchNextPage() async {
+        guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -104,6 +106,7 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchPreviousPage() async {
+        guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {

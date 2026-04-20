@@ -29,7 +29,7 @@ final class DetailRowView: UIView {
     }
 }
 
-//MARK: - Build UI
+// MARK: - Build UI
 private extension DetailRowView {
 
     func buildUI() {

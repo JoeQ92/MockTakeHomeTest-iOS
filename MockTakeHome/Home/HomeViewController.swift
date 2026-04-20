@@ -52,7 +52,7 @@ final class HomeViewController: UIViewController {
     }
 }
 
-//MARK: - Build UI
+// MARK: - Build UI
 private extension HomeViewController {
 
     func buildUI() {
@@ -152,6 +152,11 @@ private extension HomeViewController {
         return UICollectionViewCompositionalLayout(section: section)
     }
 
+}
+
+// MARK: - Data Source
+private extension HomeViewController {
+
     func makeDataSource() -> DiffableDataSource {
         .init(collectionView: collectionView) { collectionView, indexPath, itemIdentifier in
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: HomeCell.reuseIdentifier, for: indexPath) as? HomeCell
@@ -162,7 +167,7 @@ private extension HomeViewController {
     }
 }
 
-//MARK: - Update UI
+// MARK: - Update UI
 private extension HomeViewController {
 
     func updateSnapshot() {
@@ -224,7 +229,7 @@ private extension HomeViewController {
     }
 }
 
-//MARK: - Collection View Delegate
+// MARK: - Collection View Delegate
 extension HomeViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = dataSource.itemIdentifier(for: indexPath) else { return }

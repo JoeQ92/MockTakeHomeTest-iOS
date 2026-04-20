@@ -32,7 +32,7 @@ final class DetailsViewController: UIViewController {
     }
 }
 
-//MARK: - Build UI
+// MARK: - Build UI
 private extension DetailsViewController {
     
     func buildUI() {
@@ -84,7 +84,7 @@ private extension DetailsViewController {
     }
 }
 
-//MARK: - Update UI
+// MARK: - Update UI
 private extension DetailsViewController {
     func fetchImage() {
         guard let imageUrl = viewModel.imageUrl else { return }

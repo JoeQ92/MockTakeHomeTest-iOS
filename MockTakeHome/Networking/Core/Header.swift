@@ -7,20 +7,7 @@
 
 import Foundation
 
-enum Header {
-    case tokenTrading212(String)
-
-    var field: String {
-        switch self {
-        case .tokenTrading212:
-            return "Authorization"
-        }
-    }
-
-    var value: String {
-        switch self {
-        case let .tokenTrading212(key):
-            return key
-        }
-    }
+struct Header {
+    let field: String
+    let value: String
 }

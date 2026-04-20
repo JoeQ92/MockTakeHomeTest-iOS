@@ -30,7 +30,7 @@ final class HomeCell: UICollectionViewCell {
     }
 }
 
-//MARK: - Build UI
+// MARK: - Build UI
 private extension HomeCell {
 
     func buildUI() {
