@@ -39,8 +39,8 @@ final class HomeViewUITests: XCTestCase {
 
     // MARK: - Tests
     func testShowsCharacterList() throws {
-        XCTAssert(firstCell.waitForExistence(timeout: 2), "The list should populate with mock data")
-        XCTAssert(secondCell.waitForExistence(timeout: 2), "The list should populate with mock data")
+        XCTAssert(firstCellLabel.wait(for: \.label, toEqual: TestData.Character1.name, timeout: 2))
+        XCTAssert(secondCellLabel.wait(for: \.label, toEqual: TestData.Character2.name, timeout: 2))
     }
 
     func testPagination() throws {

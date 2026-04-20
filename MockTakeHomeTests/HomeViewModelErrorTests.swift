@@ -8,26 +8,27 @@
 import Testing
 @testable import MockTakeHome
 
+@MainActor
 struct HomeViewModelErrorTests {
 
-    @MainActor private let sut = HomeViewModel(coordinator: MockHomeCoordinator(), rickMortyService: MockRickMortyServiceError())
+    private let sut = HomeViewModel(coordinator: MockHomeCoordinator(), rickMortyService: MockRickMortyServiceError())
 
-    @Test @MainActor func testFetchAllError() async throws {
+    @Test func testFetchAllError() async {
         await sut.fetchAllInitialPages()
         #expect(sut.error == .fetchInitialPages)
     }
 
-    @Test @MainActor func testFetchNextPageError() async throws {
+    @Test func testFetchNextPageError() async {
         await sut.fetchNextPage()
         #expect(sut.error == .fetchNextPage)
     }
 
-    @Test @MainActor func testFetchPreviousPageError() async throws {
+    @Test func testFetchPreviousPageError() async {
         await sut.fetchPreviousPage()
         #expect(sut.error == .fetchPreviousPage)
     }
 
-    @Test @MainActor func testClearError() async throws {
+    @Test func testClearError() async {
         #expect(sut.error == nil)
         await sut.fetchAllInitialPages()
         #expect(sut.error == .fetchInitialPages)

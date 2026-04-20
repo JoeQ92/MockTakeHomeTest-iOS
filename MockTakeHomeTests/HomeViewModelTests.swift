@@ -8,11 +8,12 @@
 import Testing
 @testable import MockTakeHome
 
+@MainActor
 struct HomeViewModelTests {
     
-    @MainActor private let sut = HomeViewModel(coordinator: MockHomeCoordinator(), rickMortyService: MockRickMortyService())
+    private let sut = HomeViewModel(coordinator: MockHomeCoordinator(), rickMortyService: MockRickMortyService())
 
-    @Test @MainActor func testSelectFilter() async throws {
+    @Test func testSelectFilter() async {
         #expect(sut.selectedFilter == .characters)
 
         sut.selectFilter(.episodes)
@@ -25,7 +26,7 @@ struct HomeViewModelTests {
         #expect(sut.selectedFilter == .characters)
     }
 
-    @Test @MainActor func testFetchAllInitialPages() async throws {
+    @Test func testFetchAllInitialPages() async {
         #expect(sut.characters.list.isEmpty)
         #expect(sut.locations.list.isEmpty)
         #expect(sut.episodes.list.isEmpty)
@@ -35,7 +36,7 @@ struct HomeViewModelTests {
         #expect(!sut.episodes.list.isEmpty)
     }
 
-    @Test @MainActor func testFetchNextPage() async throws {
+    @Test func testFetchNextPage() async {
         await sut.fetchAllInitialPages()
         #expect(sut.characters.nextPage == 2)
         #expect(sut.locations.nextPage == 2)
@@ -47,7 +48,7 @@ struct HomeViewModelTests {
         #expect(sut.characters.prevPage == 1)
     }
 
-    @Test @MainActor func testFetchPreviousPage() async throws {
+    @Test func testFetchPreviousPage() async {
         await sut.fetchAllInitialPages()
         #expect(sut.characters.prevPage == nil)
         #expect(sut.locations.prevPage == nil)
@@ -58,5 +59,39 @@ struct HomeViewModelTests {
         await sut.fetchPreviousPage()
         #expect(sut.characters.nextPage == 2)
         #expect(sut.characters.prevPage == nil)
+    }
+
+    @Test func testIsLoadingFalseAfterFetch() async {
+        #expect(!sut.isLoading)
+        await sut.fetchAllInitialPages()
+        #expect(!sut.isLoading)
+    }
+
+    @Test func testPaginationEnabledAfterFetch() async {
+        #expect(!sut.isPreviousPageEnabled)
+        #expect(!sut.isNextPageEnabled)
+
+        await sut.fetchAllInitialPages()
+
+        #expect(!sut.isPreviousPageEnabled)
+        #expect(sut.isNextPageEnabled)
+    }
+
+    @Test func testPaginationEnabledAfterNextPage() async {
+        await sut.fetchAllInitialPages()
+        await sut.fetchNextPage()
+
+        #expect(sut.isPreviousPageEnabled)
+        #expect(!sut.isNextPageEnabled)
+    }
+
+    @Test func testSelectItem() async {
+        let mockItem = Character.mock1
+        let mockCoordinator = MockHomeCoordinator()
+        let sut = HomeViewModel(coordinator: mockCoordinator, rickMortyService: MockRickMortyService())
+
+        sut.selectItem(mockItem)
+
+        #expect(mockCoordinator.selectedItem?.title == mockItem.title)
     }
 }
