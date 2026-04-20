@@ -11,6 +11,7 @@ final class DetailsViewController: UIViewController {
     private let viewModel: DetailsViewModel
     private lazy var stackView = makeStackView()
     private lazy var imageView = makeImageView()
+    private lazy var imageLoadingIndicator = makeImageLoadingIndicator()
 
     init(viewModel: DetailsViewModel) {
         self.viewModel = viewModel
@@ -46,6 +47,9 @@ private extension DetailsViewController {
 
         if viewModel.imageUrl != nil {
             stackView.addArrangedSubview(imageView)
+            imageView.prepareSubviewsForAutolayout(imageLoadingIndicator)
+            imageLoadingIndicator.centerXAnchor.constraint(equalTo: imageView.centerXAnchor).isActive = true
+            imageLoadingIndicator.centerYAnchor.constraint(equalTo: imageView.centerYAnchor).isActive = true
         }
 
         for detailRow in viewModel.rows {
@@ -67,6 +71,12 @@ private extension DetailsViewController {
         return imageView
     }
 
+    func makeImageLoadingIndicator() -> UIActivityIndicatorView {
+        let indicator = UIActivityIndicatorView(style: .medium)
+        indicator.hidesWhenStopped = true
+        return indicator
+    }
+
     func makeDetailRowView(_ detailRow: DetailRow) -> DetailRowView {
         let row = DetailRowView(detailRow: detailRow)
         row.heightAnchor.constraint(equalToConstant: 30).isActive = true
@@ -79,11 +89,10 @@ private extension DetailsViewController {
     func fetchImage() {
         guard let imageUrl = viewModel.imageUrl else { return }
 
-        let image = UIImage(systemName: "person.crop.circle")
+        imageLoadingIndicator.startAnimating()
         Task {
-            do {
-                try await imageView.fetchImage(with: imageUrl, placeholder: image)
-            }
+            await imageView.fetchImage(with: imageUrl, placeholder: UIImage(systemName: "person.crop.circle"))
+            imageLoadingIndicator.stopAnimating()
         }
     }
 }

@@ -30,5 +30,4 @@ extension UIView {
             bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -padding.bottom)
         ])
     }
-
 }

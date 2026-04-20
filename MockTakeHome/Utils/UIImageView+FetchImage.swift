@@ -10,16 +10,13 @@ import UIKit
 extension UIImageView {
 
     @MainActor
-    func fetchImage(with urlString: String?, placeholder: UIImage? = nil) async throws {
+    func fetchImage(with urlString: String?, placeholder: UIImage? = nil) async {
         self.image = placeholder
 
         guard let urlString, let url = URL(string: urlString) else { return }
 
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-
-            guard let downloadedImage = UIImage(data: data) else { return }
-
+        if let (data, _) = try? await URLSession.shared.data(from: url),
+           let downloadedImage = UIImage(data: data) {
             self.image = downloadedImage
         }
     }

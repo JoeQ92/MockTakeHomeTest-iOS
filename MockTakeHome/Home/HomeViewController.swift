@@ -13,6 +13,7 @@ final class HomeViewController: UIViewController {
 
     private let viewModel: HomeViewModelType
     private lazy var stackView = makeStackView()
+    private lazy var activityIndicator = makeActivityIndicator()
     private lazy var filter = makeFilter()
     private lazy var paginationStackView = makePaginationStackView()
     private lazy var previousPageButton = makePrevPageButton()
@@ -46,6 +47,7 @@ final class HomeViewController: UIViewController {
 
         updateSnapshot()
         updatePaginationButtons()
+        updateLoadingState()
         updateErrorAlert()
     }
 }
@@ -57,11 +59,20 @@ private extension HomeViewController {
         self.title = "Rick and Morty Explorer"
         view.backgroundColor = .systemBackground
 
-        view.prepareSubviewsForAutolayout(stackView)
+        view.prepareSubviewsForAutolayout(stackView, activityIndicator)
         stackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20).isActive = true
         stackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32).isActive = true
         stackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32).isActive = true
         stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20).isActive = true
+
+        activityIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor).isActive = true
+        activityIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor).isActive = true
+    }
+
+    func makeActivityIndicator() -> UIActivityIndicatorView {
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.hidesWhenStopped = true
+        return indicator
     }
 
     func makeStackView() -> UIStackView {
@@ -176,17 +187,12 @@ private extension HomeViewController {
     }
 
     func updatePaginationButtons() {
-        switch viewModel.selectedFilter {
-        case .characters:
-            previousPageButton.isEnabled = viewModel.characters.prevPage != nil
-            nextPageButton.isEnabled = viewModel.characters.nextPage != nil
-        case .locations:
-            previousPageButton.isEnabled = viewModel.locations.prevPage != nil
-            nextPageButton.isEnabled = viewModel.locations.nextPage != nil
-        case .episodes:
-            previousPageButton.isEnabled = viewModel.episodes.prevPage != nil
-            nextPageButton.isEnabled = viewModel.episodes.nextPage != nil
-        }
+        previousPageButton.isEnabled = viewModel.isPreviousPageEnabled
+        nextPageButton.isEnabled = viewModel.isNextPageEnabled
+    }
+
+    func updateLoadingState() {
+        viewModel.isLoading ? activityIndicator.startAnimating() : activityIndicator.stopAnimating()
     }
 
     func updateErrorAlert() {

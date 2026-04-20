@@ -19,6 +19,9 @@ protocol HomeViewModelType {
     var locations: PageData<Location> { get }
     var episodes: PageData<Episode> { get }
     var selectedFilter: HomeSection { get }
+    var isLoading: Bool { get }
+    var isPreviousPageEnabled: Bool { get }
+    var isNextPageEnabled: Bool { get }
     var error: HomeViewModelError? { get }
 }
 
@@ -56,6 +59,9 @@ final class HomeViewModel: HomeViewModelType {
     var locations = PageData<Location>()
     var episodes = PageData<Episode>()
     var selectedFilter: HomeSection = .characters
+    var isLoading: Bool = false
+    var isPreviousPageEnabled: Bool { !isLoading && getPages(for: selectedFilter).prevPage != nil }
+    var isNextPageEnabled: Bool { !isLoading && getPages(for: selectedFilter).nextPage != nil }
     var error: HomeViewModelError?
 
     init(coordinator: HomeCoordinatorType, rickMortyService: RickMortyServiceType) {
@@ -64,6 +70,8 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchAllInitialPages() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
             async let characterResponse = fetchCharacters(page: 1)
             async let locationsResponse = fetchLocations(page: 1)
@@ -86,6 +94,8 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchNextPage() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
             try await fetch(section: selectedFilter, page: getPages(for: selectedFilter).nextPage)
         } catch {
@@ -94,6 +104,8 @@ final class HomeViewModel: HomeViewModelType {
     }
 
     func fetchPreviousPage() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
             try await fetch(section: selectedFilter, page: getPages(for: selectedFilter).prevPage)
         } catch {
