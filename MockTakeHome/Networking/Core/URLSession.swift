@@ -9,12 +9,12 @@ import Foundation
 
 let validStatus = 200...299
 
-protocol HTTPDataDownloader: Sendable {
+protocol URLSessionType: Sendable {
     func httpData(from: URL) async throws -> Data
     func httpData(from: URLRequest) async throws -> Data
 }
 
-extension URLSession: HTTPDataDownloader {
+extension URLSession: URLSessionType {
     func httpData(from url: URL) async throws -> Data {
         guard let (data, response) = try await self.data(from: url, delegate: nil) as? (Data, HTTPURLResponse) else {
             throw NetworkError.noResponse

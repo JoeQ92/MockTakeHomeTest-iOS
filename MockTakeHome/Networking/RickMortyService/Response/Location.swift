@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated struct LocationResponse: Decodable, Hashable, Sendable {
+struct LocationResponse: Decodable, Hashable, Sendable {
     let info: Info
     let results: [Location]
 }

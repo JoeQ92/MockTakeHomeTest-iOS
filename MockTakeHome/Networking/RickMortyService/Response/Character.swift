@@ -7,12 +7,12 @@
 
 import Foundation
 
-nonisolated struct CharacterResponse: Decodable, Hashable, Sendable {
+struct CharacterResponse: Decodable, Hashable, Sendable {
     let info: Info
     let results: [Character]
 }
 
-nonisolated struct Info: Decodable, Hashable, Sendable {
+struct Info: Decodable, Hashable, Sendable {
     let count: Int
     let pages: Int
     let next: String?

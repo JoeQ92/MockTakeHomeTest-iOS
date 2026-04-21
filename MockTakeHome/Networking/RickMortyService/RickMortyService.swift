@@ -15,9 +15,9 @@ protocol RickMortyServiceType {
 
 struct RickMortyService: RickMortyServiceType {
 
-    private let downloader: HTTPDataDownloader
+    private let downloader: URLSessionType
 
-    init(downloader: HTTPDataDownloader = URLSession.shared) {
+    init(downloader: URLSessionType = URLSession.shared) {
         self.downloader = downloader
     }
 

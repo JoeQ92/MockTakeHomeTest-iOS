@@ -33,7 +33,7 @@
 		6362C8482F3C9A03002E6DDD /* Exceptions for "MockTakeHome" folder in "MockTakeHome" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				SupportFiles/Info.plist,
+				App/Info.plist,
 			);
 			target = 6362C81F2F3C9A01002E6DDD /* MockTakeHome */;
 		};
@@ -70,7 +70,7 @@
 		638AE57D2F489B84007B6EDE /* Exceptions for "MockTakeHome" folder in "MockTakeHomeUITests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Home/CollectionView/HomeSection.swift,
+				Features/Home/CollectionView/HomeSection.swift,
 				Utils/AccessibilityIdentifiers.swift,
 			);
 			target = 6362C83F2F3C9A03002E6DDD /* MockTakeHomeUITests */;
@@ -341,7 +341,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MockTakeHome/SupportFiles/Info.plist;
+				INFOPLIST_FILE = MockTakeHome/App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MockTakeHome;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
@@ -372,7 +372,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MockTakeHome/SupportFiles/Info.plist;
+				INFOPLIST_FILE = MockTakeHome/App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MockTakeHome;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;

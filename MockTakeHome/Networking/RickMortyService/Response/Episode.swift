@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated struct EpisodeResponse: Decodable, Hashable, Sendable {
+struct EpisodeResponse: Decodable, Hashable, Sendable {
     let info: Info
     let results: [Episode]
 }
